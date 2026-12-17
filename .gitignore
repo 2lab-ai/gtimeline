@@ -5,3 +5,4 @@ dist/
 *.local
 .DS_Store
 scripts/provision-result.txt
+.worktrees/

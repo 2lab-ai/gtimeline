@@ -4,14 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <title>gtimeline — 내 기기들이 그린 지도</title>
-    <meta name="description" content="구글 타임라인 내보내기를 기기별 이동 경로로 지도에 그려주는 로컬 비주얼라이저. 데이터는 브라우저 밖으로 나가지 않는다." />
+    <meta name="theme-color" content="#0b0e14" />
+    <title>구글 타임라인 JSON으로 기기별 이동 경로 보기 | gtimeline</title>
+    <meta name="description" content="Android와 iPhone에서 내보낸 구글 타임라인 JSON이나 기존 Google Takeout 위치 기록을 브라우저에서 열어 보세요. 로그인 없이 기기별 경로와 기간별 이동 거리를 비교할 수 있습니다." />
+    <link rel="canonical" href="https://2lab-ai.github.io/gtimeline/" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="gtimeline" />
+    <meta property="og:url" content="https://2lab-ai.github.io/gtimeline/" />
+    <meta property="og:title" content="구글 타임라인으로 기기별 이동 경로 보기 | gtimeline" />
+    <meta property="og:description" content="휴대전화에서 내보낸 타임라인 JSON과 기존 Google Takeout 위치 기록으로 기기별 경로와 이동 거리를 비교해 보세요." />
+    <meta property="og:image" content="https://2lab-ai.github.io/gtimeline/gtimeline.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="gtimeline에서 두 기기의 이동 경로를 분홍색과 하늘색으로 비교하는 예시" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="구글 타임라인으로 기기별 이동 경로 보기 | gtimeline" />
+    <meta name="twitter:description" content="로그인 없이 브라우저에서 타임라인 JSON을 열고 기간별 이동 거리를 확인하세요." />
+    <meta name="twitter:image" content="https://2lab-ai.github.io/gtimeline/gtimeline.png" />
+    <meta name="twitter:image:alt" content="gtimeline에서 두 기기의 이동 경로를 분홍색과 하늘색으로 비교하는 예시" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": "https://2lab-ai.github.io/gtimeline/#app",
+        "url": "https://2lab-ai.github.io/gtimeline/",
+        "name": "gtimeline",
+        "description": "구글 타임라인 JSON과 기존 Google Takeout 위치 기록을 브라우저에서 읽어 기기별 이동 경로와 기간별 이동 거리를 보여 주는 웹 앱입니다.",
+        "inLanguage": "ko",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "JavaScript",
+        "image": "https://2lab-ai.github.io/gtimeline/gtimeline.png",
+        "featureList": ["Android 및 iPhone 타임라인 JSON 열기", "기기별 이동 경로 비교", "기간별 이동 거리 추정"],
+        "sameAs": "https://github.com/2lab-ai/gtimeline"
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript>파일을 열거나 데모를 보려면 자바스크립트를 켜 주세요.</noscript>
+      <!--gtimeline-guide-->
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

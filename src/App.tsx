@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Guide } from './Guide'
 import { demoDevices } from './demo'
 import { decimate, filterByRange, trackDistanceKm } from './geo'
 import { mergeDevices } from './merge'
@@ -162,7 +163,7 @@ export default function App() {
   const hasData = devices.length > 0
 
   return (
-    <div className="app">
+    <div className={hasData ? 'app' : 'app start'}>
       <MapView tracks={renderTracks} mapsKey={settings.mapsKey} />
 
       <header className="topbar">
@@ -178,6 +179,8 @@ export default function App() {
         </div>
       </header>
 
+      {!hasData && <Guide />}
+
       <aside className="rail">
         <section className="panel">
           <h2>데이터 가져오기</h2>
@@ -188,9 +191,9 @@ export default function App() {
             onClick={() => fileRef.current?.click()}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileRef.current?.click() }}
           >
-            <strong>타임라인 JSON을 끌어다 놓기</strong>
-            <br />폰 내보내기 Timeline.json · Takeout Records.json · Semantic JSON
-            <br />파일별 자동 인식, 기기별 자동 분리
+            <strong>타임라인 JSON 선택 또는 끌어다 놓기</strong>
+            <br />휴대전화 내보내기 · Google Takeout
+            <br />여러 파일을 함께 열 수 있습니다.
           </div>
           <input
             ref={fileRef}
@@ -207,9 +210,8 @@ export default function App() {
           {parseError && <p className="parse-error">{parseError}</p>}
           {importNote && <p className="import-note">{importNote}</p>}
           <p className="privacy">
-            위치 파일은 이 브라우저 안에서만 파싱된다 — 업로드 0. 지도: 구글맵 모드는 보이는
-            영역의 타일을 Google에서 받아오고, 오프라인 미리보기는 지도 관련 외부 요청이 없다.
-            Google 로그인을 쓰면 인증 스크립트·프로필 이미지는 Google에서 로드된다.
+            위치 파일은 브라우저에서만 읽습니다. Google Maps 모드에서는 보이는 지역의 지도를 Google에 요청합니다.
+            {hasData && ' 오프라인 미리보기에는 지도 요청이 없습니다. 글꼴, 로그인 스크립트, 프로필 사진은 Google에서 불러올 수 있습니다.'}
             {profile ? ` ${profile.email} 세션.` : ''}
           </p>
         </section>
@@ -270,26 +272,6 @@ export default function App() {
           </section>
         )}
       </aside>
-
-      {!hasData && (
-        <div className="empty-note panel">
-          <h1>내 기기들이 그린 지도</h1>
-          <p>
-            2024년 말부터 구글 타임라인은 서버가 아니라 <b>각 폰 안</b>에 저장된다 — 로그인해도
-            서버에서 가져올 데이터 자체가 없다. 그래서 딱 한 단계, 폰에서 꺼내오면 된다:
-          </p>
-          <ol className="steps">
-            <li><b>Android</b> 설정 → 위치 → 위치 서비스 → 타임라인 → <b>타임라인 데이터 내보내기</b></li>
-            <li><b>iPhone</b> Google Maps 앱 → 프로필 → 내 타임라인 → ⋯ → 위치 및 개인정보 설정 → <b>타임라인 데이터 내보내기</b></li>
-            <li>나온 <span className="mono">Timeline.json</span>을 여기로 드롭 — 기기 여러 대면 각 폰에서 내보내 함께 드롭 (자동 분리)</li>
-          </ol>
-          <p className="fine">
-            파일은 업로드되지 않고 이 브라우저 안에서만 읽힌다. 구 Takeout 백업(Records.json,
-            2024년 이전)이 있다면 그것도 지원 — 현재 Takeout의 Timeline 항목은 위치가 아닌
-            설정만 담겨 나온다.
-          </p>
-        </div>
-      )}
 
       {hasData && title && (
         <div className="odometer panel">

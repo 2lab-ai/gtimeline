@@ -3,13 +3,13 @@
 **내 기기들이 그린 지도.** 구글 타임라인 데이터를 넣으면 시간 범위를 지정해 **기기별 이동 경로**를 구글맵 위에 리본으로 그려주는 클라이언트-온리 웹앱.
 
 - 라이브: https://2lab-ai.github.io/gtimeline/
-- 모든 처리는 브라우저 안에서 끝난다 — 위치 데이터 서버 업로드 **0건**.
+- 위치 파일은 브라우저에서만 읽는다. Google Maps 모드에서는 표시 영역에 해당하는 지도를 Google에 요청한다. 오프라인 미리보기에는 지도 요청이 없다. 글꼴과 Google 로그인 기능은 외부 리소스를 불러올 수 있다.
 
 ## 왜 "자동으로 계정에서 못 가져오나" (중요)
 
 이 앱의 원래 이상형은 "gmail 로그인 → 계정 권한 → 타임라인 자동 조회"다. 그러나 **구글은 타임라인(위치 기록)을 읽는 공개 API를 제공하지 않는다**:
 
-- 2024년 말 구글은 Timeline을 서버에서 **온디바이스 저장**으로 이관했고, 웹 타임라인(timeline.google.com)을 종료했다. 서버에 데이터 자체가 없다.
+- 2024년 말 구글은 Timeline을 서버에서 **온디바이스 저장**으로 이관했고, 웹 타임라인(timeline.google.com)을 종료했다. 이 앱에서는 계정 로그인만으로 휴대전화의 기록을 읽을 수 없다.
 - OAuth로 데이터를 내보내는 [Data Portability API](https://developers.google.com/data-portability/user-guide/overview)의 [스코프 목록](https://developers.google.com/data-portability/user-guide/scopes)에도 Location History / Timeline 리소스는 없다 (Maps 검색활동·저장한 장소 등만 존재).
 - 커뮤니티 확인: [Timeline API 없음 (Google 지원 스레드)](https://support.google.com/accounts/thread/10077759).
 
@@ -17,9 +17,9 @@
 
 ## 데이터 가져오는 법
 
-**Android (새 포맷, 권장)** — 설정 → 위치 → 위치 서비스 → 타임라인 → **타임라인 데이터 내보내기** → `Timeline.json`. 또는 Google Maps 앱 → 프로필 → 내 타임라인 → ⋯ → 설정 → 타임라인 내보내기.
+**[Android](https://support.google.com/maps/answer/6258979?hl=ko&co=GENIE.Platform%3DAndroid)** — 설정 → 위치 → 위치 서비스 → 타임라인 → **타임라인 데이터 내보내기** → 계속 → 저장.
 
-**iPhone** — Google Maps 앱 → 프로필 → 내 타임라인 → ⋯ → 개인 위치 정보 → 타임라인 내보내기 (JSON 배열 형식).
+**[iPhone](https://support.google.com/maps/answer/6258979?hl=ko&co=GENIE.Platform%3DiOS)** — Google 지도 앱 → 프로필 → 설정 → 개인 콘텐츠 → **타임라인 데이터 내보내기** → 파일에 저장 → `location-history.json`.
 
 **구 Takeout 백업** — [takeout.google.com](https://takeout.google.com)의 위치 기록 아카이브가 있다면 `Records.json`(원시 좌표 + **deviceTag**)과 `Semantic Location History/YYYY_MONTH.json` 둘 다 지원.
 
@@ -27,9 +27,9 @@
 
 | 포맷 | 기기 분리 |
 |---|---|
-| 폰 내보내기 `Timeline.json` | 파일 = 기기 1대 (기기마다 내보내서 함께 드롭) |
+| 폰 내보내기 `Timeline.json`, `location-history.json` | 파일 = 기기 1대 (기기마다 내보내서 함께 드롭) |
 | Takeout `Records.json` | 레코드의 `deviceTag`로 자동 분리 → 기기 N대 |
-| Semantic `YYYY_MONTH.json` | 파일 단위 트랙 |
+| Semantic `YYYY_MONTH.json` | 기기 정보가 없어 모든 월별 파일을 하나의 트랙으로 합침 |
 
 ## 설정
 
@@ -43,7 +43,7 @@
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm run check   # typecheck + unit tests + build
+npm run check   # typecheck + unit tests + build + Pages HTML/공유 이미지/사이트맵 검증
 ```
 
 구조: `src/parsers/`(포맷 감지·파싱, 순수함수 + 테스트) · `src/geo.ts`(하버사인 거리·기간 필터·데시메이션) · `src/components/MapView.tsx`(Google Maps + 캔버스 폴백) · `main` 푸시 시 GitHub Pages 자동 배포.
