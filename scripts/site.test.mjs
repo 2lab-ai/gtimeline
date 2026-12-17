@@ -38,3 +38,10 @@ test('social previews point to the published PNG and describe it for screen read
   assert.equal(png.readUInt32BE(16), Number(meta('og:image:width')))
   assert.equal(png.readUInt32BE(20), Number(meta('og:image:height')))
 })
+
+test('email sharing has no recipients and shares only the public app URL', () => {
+  const guide = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? ''
+  const links = [...guide.matchAll(/<a\b[^>]*\shref="(mailto:[^"]*)"/gi)]
+    .map(([, href]) => href.replaceAll('&amp;', '&'))
+  assert.deepEqual(links, [`mailto:?subject=gtimeline&body=${encodeURIComponent(base)}`])
+})
