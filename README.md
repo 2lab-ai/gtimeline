@@ -5,6 +5,8 @@
 - 라이브: https://2lab-ai.github.io/gtimeline/
 - 위치 파일은 브라우저에서만 읽는다. Google Maps 모드에서는 표시 영역에 해당하는 지도를 Google에 요청한다. 오프라인 미리보기에는 지도 요청이 없다. 글꼴과 Google 로그인 기능은 외부 리소스를 불러올 수 있다.
 
+공개 사이트에서는 Google Analytics로 첫 화면 방문을 집계한다. 분석 스크립트는 앱과 분리된 프레임에서 실행하며 분석·광고 쿠키 저장을 허용하지 않는다. 페이지 주소는 고정하고 유입 주소는 출처(프로토콜·호스트·포트)만 전달한다. 위치 기록, 파일명, 기기 태그, 로그인 정보는 분석에 보내지 않는다. 로컬 실행과 미리보기에서는 분석 태그를 불러오지 않는다.
+
 ## 왜 "자동으로 계정에서 못 가져오나" (중요)
 
 이 앱의 원래 이상형은 "gmail 로그인 → 계정 권한 → 타임라인 자동 조회"다. 그러나 **구글은 타임라인(위치 기록)을 읽는 공개 API를 제공하지 않는다**:
@@ -43,7 +45,7 @@
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm run check   # typecheck + unit tests + build + Pages HTML/공유 이미지/사이트맵 검증
+npm run check   # typecheck + unit tests + build + Pages HTML/공유 이미지/사이트맵 및 GA4 개인정보 보호 검증
 ```
 
 구조: `src/parsers/`(포맷 감지·파싱, 순수함수 + 테스트) · `src/geo.ts`(하버사인 거리·기간 필터·데시메이션) · `src/components/MapView.tsx`(Google Maps + 캔버스 폴백) · `main` 푸시 시 GitHub Pages 자동 배포.

@@ -45,6 +45,7 @@ export function Guide() {
         아니요. 파일은 브라우저에서만 읽습니다. Google Maps 모드에서는 화면에 보이는 지역의
         지도를 Google에 요청합니다. 오프라인 미리보기에서는 지도 요청이 없습니다.
         글꼴, 로그인 스크립트, 프로필 사진은 Google에서 불러올 수 있습니다.
+        공개 사이트에서는 Google Analytics로 방문을 집계합니다. 위치 기록, 파일명, 로그인 정보는 분석에 보내지 않습니다.
       </p>
       <footer>
         <a href="https://github.com/2lab-ai/gtimeline">GitHub에서 소스 보기</a>

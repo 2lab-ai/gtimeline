@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check": "node scripts/check-ga4.mjs && tsc --noEmit && vitest run && vite build && node --test scripts/site.test.mjs"
+    "check": "tsc --noEmit && vitest run && vite build && node --test scripts/site.test.mjs scripts/check-ga4.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
