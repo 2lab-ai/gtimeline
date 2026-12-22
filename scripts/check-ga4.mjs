@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm'
 const base = 'https://2lab-ai.github.io/gtimeline/'
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
 const loader = await readFile(new URL('../dist/ga4.js', import.meta.url), 'utf8')
+const framePage = await readFile(new URL('../dist/analytics/index.html', import.meta.url), 'utf8')
 
 function run(href, referrer = '', embedded = false) {
   const nodes = []
@@ -40,7 +41,19 @@ test('file URLs, previews, other routes and embedded copies load no analytics', 
   assert.deepEqual(run(base, '', true).nodes, [])
 })
 
-test('the isolated document queues one canonical page view with ads disabled', () => {
+// Run the frame page's own script the way the sandbox does: reading document.cookie throws there.
+function runFrame(name, top = {}) {
+  const added = []
+  const document = { head: { append: (node) => added.push(node) }, createElement: (tag) => ({ tag }) }
+  Object.defineProperty(document, 'cookie', { configurable: true, get() { throw new Error('SecurityError') } })
+  const window = { name, top }
+  if (top === 'self') window.top = window
+  const script = framePage.match(/<script>([\s\S]*?)<\/script>/)[1]
+  runInNewContext(script, { window, document, Date })
+  return { added, document, events: JSON.parse(JSON.stringify((window.dataLayer ?? []).map((args) => Array.from(args)))) }
+}
+
+test('the viewer adds one sandboxed frame at a real address and passes only the referrer origin', () => {
   const { nodes } = run(
     base + '?email=private@example.org#location-secret',
     'https://user:pass@ref.example:8443/private?key=secret#secret',
@@ -51,15 +64,15 @@ test('the isolated document queues one canonical page view with ads disabled', (
   assert.equal(frame.sandbox, 'allow-scripts')
   assert.equal(frame.referrerPolicy, 'no-referrer')
   assert.equal(frame.hidden, true)
-  assert.doesNotMatch(frame.srcdoc, /private|secret|user:pass/)
-  assert.ok(frame.srcdoc.includes('<base href="' + base + '">'))
-  assert.match(frame.srcdoc, /<meta name="referrer" content="no-referrer">/)
-  const scripts = [...frame.srcdoc.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)]
-  assert.equal(scripts.length, 2)
-  assert.match(scripts[1][1], /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-R7C8CHD45C"/)
-  const context = {}
-  runInNewContext(scripts[0][2], context)
-  const events = JSON.parse(JSON.stringify(context.dataLayer.map((args) => Array.from(args))))
+  // From about:srcdoc Google's tag loads but never sends the visit.
+  assert.equal(frame.srcdoc, undefined)
+  assert.equal(frame.src, base + 'analytics/')
+  assert.equal(frame.name, 'https://ref.example:8443')
+})
+
+test('the frame queues one canonical page view with ads disabled, and cookies read as empty', () => {
+  const { added, document, events } = runFrame('https://ref.example:8443')
+  assert.equal(document.cookie, '')
   assert.deepEqual(events.map(([command]) => command), ['consent', 'js', 'config', 'event'])
   assert.deepEqual(events[0], ['consent', 'default', {
     ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
@@ -69,17 +82,22 @@ test('the isolated document queues one canonical page view with ads disabled', (
     page_location: base, page_title: 'gtimeline', page_referrer: 'https://ref.example:8443',
   }])
   assert.deepEqual(events[3], ['event', 'page_view', { send_to: 'G-R7C8CHD45C' }])
+  assert.deepEqual(added.map(({ src }) => src), ['https://www.googletagmanager.com/gtag/js?id=G-R7C8CHD45C'])
+  assert.match(framePage, /<meta name="robots" content="noindex"/)
+  assert.match(framePage, /<meta name="referrer" content="no-referrer"/)
 })
 
-test('invalid and local referrers are omitted from the analytics frame', () => {
+test('opened on its own, the frame page loads nothing', () => {
+  const { added, events } = runFrame('', 'self')
+  assert.deepEqual(added, [])
+  assert.deepEqual(events, [])
+})
+
+test('invalid and local referrers are omitted', () => {
   for (const referrer of ['file:///tmp/sensitive.json', 'data:text/plain,secret', 'bad-url', '']) {
     const { nodes } = run(base, referrer)
     assert.equal(nodes.length, 1)
-    assert.doesNotMatch(nodes[0].srcdoc, /sensitive|secret|file:\/(?:\/|\b)|data:text/)
-    const script = [...nodes[0].srcdoc.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)][0][1]
-    const context = {}
-    runInNewContext(script, context)
-    const config = Array.from(context.dataLayer[2])[2]
-    assert.equal(config.page_referrer, '')
+    assert.equal(nodes[0].name, '')
   }
+  assert.equal(runFrame('file:///tmp/sensitive.json').events[2][2].page_referrer, '')
 })
