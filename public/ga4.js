@@ -19,7 +19,7 @@
   const frame = document.createElement('iframe')
   frame.hidden = true
   frame.sandbox = 'allow-scripts'
-  frame.referrerPolicy = 'no-referrer'
+  frame.referrerPolicy = 'origin' // the frame checks that this site embeds it
   frame.name = referrer
   frame.src = page + 'analytics/'
   document.body.appendChild(frame)

@@ -9,7 +9,13 @@
       // Google Analytics for the viewer, in the sandboxed frame that ga4.js adds. Everything it is
       // told about the visit is written here: a fixed address and title, never the viewer's own
       // address, and at most the origin the visitor came from.
-      if (window.top !== window) {
+      // GitHub Pages cannot send frame-ancestors, so check here that the viewer's own site embeds it.
+      if (window.top !== window && document.referrer === 'https://2lab-ai.github.io/') {
+        let referrer = ''
+        try {
+          const url = new URL(window.name)
+          if (url.protocol === 'https:' || url.protocol === 'http:') referrer = url.origin
+        } catch { /* No referrer, or not an address. */ }
         const id = 'G-R7C8CHD45C'
         // In the sandbox reading document.cookie throws, and Google's tag then sends nothing without
         // an error. Here it reads as empty and keeps nothing.
@@ -23,7 +29,7 @@
         gtag('config', id, {
           send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
           page_location: 'https://2lab-ai.github.io/gtimeline/', page_title: 'gtimeline',
-          page_referrer: /^https?:/.test(window.name) ? window.name : '',
+          page_referrer: referrer,
         })
         gtag('event', 'page_view', { send_to: id })
         const script = document.createElement('script')

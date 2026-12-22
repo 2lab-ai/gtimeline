@@ -42,14 +42,14 @@ test('file URLs, previews, other routes and embedded copies load no analytics', 
 })
 
 // Run the frame page's own script the way the sandbox does: reading document.cookie throws there.
-function runFrame(name, top = {}) {
+function runFrame(name, { top = {}, referrer = 'https://2lab-ai.github.io/' } = {}) {
   const added = []
-  const document = { head: { append: (node) => added.push(node) }, createElement: (tag) => ({ tag }) }
+  const document = { referrer, head: { append: (node) => added.push(node) }, createElement: (tag) => ({ tag }) }
   Object.defineProperty(document, 'cookie', { configurable: true, get() { throw new Error('SecurityError') } })
   const window = { name, top }
   if (top === 'self') window.top = window
   const script = framePage.match(/<script>([\s\S]*?)<\/script>/)[1]
-  runInNewContext(script, { window, document, Date })
+  runInNewContext(script, { window, document, Date, URL })
   return { added, document, events: JSON.parse(JSON.stringify((window.dataLayer ?? []).map((args) => Array.from(args)))) }
 }
 
@@ -62,7 +62,8 @@ test('the viewer adds one sandboxed frame at a real address and passes only the 
   const [frame] = nodes
   assert.equal(frame.tag, 'iframe')
   assert.equal(frame.sandbox, 'allow-scripts')
-  assert.equal(frame.referrerPolicy, 'no-referrer')
+  // The frame checks this to see that the viewer embeds it. It holds no path or query.
+  assert.equal(frame.referrerPolicy, 'origin')
   assert.equal(frame.hidden, true)
   // From about:srcdoc Google's tag loads but never sends the visit.
   assert.equal(frame.srcdoc, undefined)
@@ -88,9 +89,22 @@ test('the frame queues one canonical page view with ads disabled, and cookies re
 })
 
 test('opened on its own, the frame page loads nothing', () => {
-  const { added, events } = runFrame('', 'self')
+  const { added, events } = runFrame('', { top: 'self' })
   assert.deepEqual(added, [])
   assert.deepEqual(events, [])
+})
+
+test('embedded by any other site, the frame page loads nothing', () => {
+  for (const referrer of ['', 'https://evil.example/', 'https://2lab-ai.github.io.evil.example/', 'http://2lab-ai.github.io/']) {
+    const { added, events } = runFrame('https://third.example/path?token=secret#fragment', { referrer })
+    assert.deepEqual(added, [], referrer)
+    assert.deepEqual(events, [], referrer)
+  }
+})
+
+test('the frame reports at most an origin, whatever name it is given', () => {
+  const { events } = runFrame('https://user:pass@third.example/path?token=secret#fragment')
+  assert.equal(events[2][2].page_referrer, 'https://third.example')
 })
 
 test('invalid and local referrers are omitted', () => {
@@ -99,5 +113,7 @@ test('invalid and local referrers are omitted', () => {
     assert.equal(nodes.length, 1)
     assert.equal(nodes[0].name, '')
   }
-  assert.equal(runFrame('file:///tmp/sensitive.json').events[2][2].page_referrer, '')
+  for (const name of ['file:///tmp/sensitive.json', 'data:text/plain,secret', 'https://', 'bad-url', '']) {
+    assert.equal(runFrame(name).events[2][2].page_referrer, '', name)
+  }
 })
